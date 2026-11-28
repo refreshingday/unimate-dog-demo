@@ -82,8 +82,8 @@ table.cmp th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;colo
   <p class="muted">The same rig and mesh, the same five prompts, and the same 60 frames at 30 fps. On the left is UniMate's first sample (rep 0) for each prompt. On the right I keyed the motion myself in a <a href="animate_by_hand.py">Python script</a>, using IK so the paws stay planted. Both viewers restart together when you pick a motion.</p>
   <div class="card">
     <div class="vs">
-      <div class="pane"><model-viewer id="mvA" src="models/dog_walks_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" max-camera-orbit="auto auto 12m" camera-orbit="30deg 74deg 3.4m" camera-target="0m 0.45m 0.5m" interaction-prompt="none" alt="UniMate dog motion"></model-viewer><span class="lab">UniMate (AI)</span></div>
-      <div class="pane"><model-viewer id="mvB" src="models/dog_hand_walks_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" max-camera-orbit="auto auto 12m" camera-orbit="30deg 74deg 3.4m" camera-target="0m 0.45m 0.5m" interaction-prompt="none" alt="Hand-keyed dog motion"></model-viewer><span class="lab">Hand-keyed by Claude</span></div>
+      <div class="pane"><model-viewer id="mvA" src="models/dog_walks_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" max-camera-orbit="auto auto 12m" camera-orbit="30deg 74deg 4.2m" camera-target="0m 0.45m 0.5m" interaction-prompt="none" alt="UniMate dog motion"></model-viewer><span class="lab">UniMate (AI)</span></div>
+      <div class="pane"><model-viewer id="mvB" src="models/dog_hand_walks_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" max-camera-orbit="auto auto 12m" camera-orbit="30deg 74deg 4.2m" camera-target="0m 0.45m 0.5m" interaction-prompt="none" alt="Hand-keyed dog motion"></model-viewer><span class="lab">Hand-keyed by Claude</span></div>
     </div>
     <div class="bar" id="vsbar">
       <button class="m" data-k="walks_forward" aria-pressed="true">Walk</button>
@@ -161,7 +161,7 @@ mv.addEventListener('error',()=>say('Could not load this model. Try reloading th
 setTimeout(()=>{if(!customElements.get('model-viewer'))say('The 3D viewer did not start. Your browser may block WebGL or modules.','err')},15000);
 const A=document.getElementById('mvA'),B=document.getElementById('mvB');
 // same camera for both: aim at the middle of the hand-keyed path (the dog travels along +Z, toward the camera)
-const CAM={walks_forward:[0.5,3.4],runs_forward:[1.55,6],jumps_forward:[0.62,3.8],wags_its_tail:[0,2.6],sits_down:[0,2.6]};
+const CAM={walks_forward:[0.5,4.2],runs_forward:[1.55,6.6],jumps_forward:[0.62,4.6],wags_its_tail:[0,3.5],sits_down:[0,3.5]};
 let cur='walks_forward',pending=2;
 const frame=()=>{const [z,r]=CAM[cur];for(const v of [A,B]){v.cameraTarget=`0m 0.45m ${z}m`;v.cameraOrbit=`30deg 74deg ${r}m`;v.jumpCameraToGoal()}};
 const restart=()=>{for(const v of [A,B]){try{v.currentTime=0;v.play()}catch(e){}}};
