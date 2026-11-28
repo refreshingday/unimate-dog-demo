@@ -40,6 +40,17 @@ ol.pipe{padding-left:20px;margin:0}ol.pipe li{margin:6px 0}
 code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--chip);padding:1px 5px;border-radius:5px}
 .note{background:var(--warnbg);color:var(--ink);border-radius:12px;padding:14px 16px;font-size:.95rem}
 .note b{color:var(--warn)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.vs .pane{position:relative;min-width:0;border-right:1px solid var(--line)}.vs .pane:last-child{border-right:0}
+.vs model-viewer{height:360px}
+.vs .lab{position:absolute;top:10px;left:12px;font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+table.cmp th,table.cmp td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tw{overflow-x:auto}
+.cmpgif img{width:100%;display:block}
+@media (max-width:760px){.vs{grid-template-columns:1fr}.vs .pane{border-right:0;border-bottom:1px solid var(--line)}.vs model-viewer{height:300px}}
 @media (max-width:760px){.viewer{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap}.side h3{width:100%}model-viewer{height:340px}.two{grid-template-columns:1fr}}
 </style>
 </head>
@@ -66,6 +77,47 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(
     </div>
     <div class="prompt">prompt: &ldquo;<span id="pt">an object jumps forward</span>&rdquo;</div>
   </div>
+
+  <h2>UniMate vs hand-keyed by Claude</h2>
+  <p class="muted">The same rig and mesh, the same five prompts, and the same 60 frames at 30 fps. On the left is UniMate's first sample (rep 0) for each prompt. On the right I keyed the motion myself in a <a href="animate_by_hand.py">Python script</a>, using IK so the paws stay planted. Both viewers restart together when you pick a motion.</p>
+  <div class="card">
+    <div class="vs">
+      <div class="pane"><model-viewer id="mvA" src="models/dog_walks_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" max-camera-orbit="auto auto 12m" camera-orbit="30deg 74deg 3.4m" camera-target="0m 0.45m 0.5m" interaction-prompt="none" alt="UniMate dog motion"></model-viewer><span class="lab">UniMate (AI)</span></div>
+      <div class="pane"><model-viewer id="mvB" src="models/dog_hand_walks_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" max-camera-orbit="auto auto 12m" camera-orbit="30deg 74deg 3.4m" camera-target="0m 0.45m 0.5m" interaction-prompt="none" alt="Hand-keyed dog motion"></model-viewer><span class="lab">Hand-keyed by Claude</span></div>
+    </div>
+    <div class="bar" id="vsbar">
+      <button class="m" data-k="walks_forward" aria-pressed="true">Walk</button>
+      <button class="m" data-k="runs_forward">Run</button>
+      <button class="m" data-k="jumps_forward">Jump forward</button>
+      <button class="m" data-k="wags_its_tail">Wag tail</button>
+      <button class="m" data-k="sits_down">Sit down</button>
+      <button class="m" id="sync" style="margin-left:auto">&#8634; Restart both</button>
+    </div>
+  </div>
+
+  <h2 style="margin-top:28px;font-size:1.05rem">Rendered with the same camera for both</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))">
+    <figure class="card cmpgif"><img src="gifs/compare_walks_forward.gif" alt="Walk, UniMate vs hand-keyed" loading="lazy"><figcaption><b>Walk</b></figcaption></figure>
+    <figure class="card cmpgif"><img src="gifs/compare_runs_forward.gif" alt="Run, UniMate vs hand-keyed" loading="lazy"><figcaption><b>Run</b>The camera is far back because the hand-keyed dog covers 3 m.</figcaption></figure>
+    <figure class="card cmpgif"><img src="gifs/compare_jumps_forward.gif" alt="Jump, UniMate vs hand-keyed" loading="lazy"><figcaption><b>Jump forward</b></figcaption></figure>
+    <figure class="card cmpgif"><img src="gifs/compare_wags_its_tail.gif" alt="Tail wag, UniMate vs hand-keyed" loading="lazy"><figcaption><b>Wag tail</b></figcaption></figure>
+    <figure class="card cmpgif"><img src="gifs/compare_sits_down.gif" alt="Sit, UniMate vs hand-keyed" loading="lazy"><figcaption><b>Sit down</b></figcaption></figure>
+  </div>
+
+  <h2 style="margin-top:28px;font-size:1.05rem">Scorecard</h2>
+  <div class="card tw">
+    <table class="cmp">
+      <thead><tr><th>Motion</th><th>Forward travel<br>UniMate / hand</th><th>UniMate</th><th>Hand-keyed</th></tr></thead>
+      <tbody>
+        <tr><td><b>Walk</b></td><td>0.04 / 0.99</td><td>Steps on the spot, with small leg motion</td><td>4-beat walk, paws planted, real travel</td></tr>
+        <tr><td><b>Run</b></td><td>&minus;0.22 / 3.15</td><td>Gallop-like legs, but drifts slightly backward</td><td>Rotary gallop with spine flex and bounce</td></tr>
+        <tr><td><b>Jump forward</b></td><td>&minus;0.04 / 1.25</td><td>Rears up on its hind legs and never leaves the ground (lowest point peaks at 0.03)</td><td>Crouch, push off, 0.34 airborne, lands front feet first</td></tr>
+        <tr><td><b>Wag tail</b></td><td>0 / 0</td><td>Works, with a softer wag</td><td>Fast 3&nbsp;Hz wag that whips down the tail chain, plus a body counter-sway</td></tr>
+        <tr><td><b>Sit down</b></td><td>0 / 0 / &minus;0.07minus;0.06</td><td>Misses: it crouches and then rises</td><td>Rump drops 0.4 and the body pitches 33&deg;, so it actually sits</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:12px;font-size:.92rem"><b>The fair caveat:</b> my version took about 250 lines of dog-specific code: gait timing, stride maths, IK targets, and a sit pose tuned by hand. It only works for this one rig. UniMate knew nothing about this skeleton, took a one-line prompt, and produced each clip in about 20 seconds. It would do the same for a horse, a bird or a robot. Hand-keying wins on accuracy here, and UniMate wins on generality and speed. Picking the best of several UniMate samples would close part of the gap.</p>
 
   <h2>Motion clips</h2>
   <div class="grid">
@@ -98,7 +150,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(
 const mv=document.getElementById('mv'),pt=document.getElementById('pt');
 document.getElementById('side').addEventListener('click',e=>{
   const b=e.target.closest('button.m');if(!b)return;
-  document.querySelectorAll('button.m').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('#side button.m').forEach(x=>x.setAttribute('aria-pressed',x===b));
   say('Loading 3D model…');mv.cameraOrbit=b.dataset.orbit||"35deg 72deg auto";mv.src=b.dataset.src;pt.textContent=b.dataset.p;
 });
 const st=document.getElementById('st');
@@ -107,6 +159,20 @@ mv.addEventListener('progress',e=>{const p=e.detail.totalProgress;if(p<1)say('Lo
 mv.addEventListener('load',()=>{say('','hide');try{mv.play()}catch(e){}});
 mv.addEventListener('error',()=>say('Could not load this model. Try reloading the page.','err'));
 setTimeout(()=>{if(!customElements.get('model-viewer'))say('The 3D viewer did not start. Your browser may block WebGL or modules.','err')},15000);
+const A=document.getElementById('mvA'),B=document.getElementById('mvB');
+// same camera for both: aim at the middle of the hand-keyed path (the dog travels along +Z, toward the camera)
+const CAM={walks_forward:[0.5,3.4],runs_forward:[1.55,6],jumps_forward:[0.62,3.8],wags_its_tail:[0,2.6],sits_down:[0,2.6]};
+let cur='walks_forward',pending=2;
+const frame=()=>{const [z,r]=CAM[cur];for(const v of [A,B]){v.cameraTarget=`0m 0.45m ${z}m`;v.cameraOrbit=`30deg 74deg ${r}m`;v.jumpCameraToGoal()}};
+const restart=()=>{for(const v of [A,B]){try{v.currentTime=0;v.play()}catch(e){}}};
+for(const v of [A,B])v.addEventListener('load',()=>{if(pending>0&&--pending===0){frame();restart()}});
+document.getElementById('vsbar').addEventListener('click',e=>{
+  const b=e.target.closest('button.m');if(!b)return;
+  if(b.id==='sync'){frame();restart();return}
+  document.querySelectorAll('#vsbar button[data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  cur=b.dataset.k;pending=2;
+  A.src='models/dog_'+cur+'.glb';B.src='models/dog_hand_'+cur+'.glb';
+});
 </script>
 </body>
 </html>
