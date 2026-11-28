@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UniMate Dog Demo</title>
-<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script type="module" src="vendor/model-viewer.min.js"></script>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--muted:#6b665d;--line:#e3ded4;--accent:#b5651d;--chip:#f1e6d8;--warn:#8a5a00;--warnbg:#fdf3dc}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151412;--card:#1f1d1a;--ink:#eeeae2;--muted:#a39d92;--line:#33302b;--accent:#e08a3c;--chip:#3a2c1e;--warn:#f0c46a;--warnbg:#3a3020}}
@@ -17,7 +17,10 @@ h2{font-size:1.25rem;margin:40px 0 12px}
 p{margin:0 0 12px}.muted{color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .viewer{display:grid;grid-template-columns:1fr 260px;gap:0}
-model-viewer{width:100%;height:440px;background:radial-gradient(circle at 50% 40%,var(--card),var(--bg))}
+.stage{position:relative}
+.status{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.9rem;color:var(--muted);pointer-events:none;transition:opacity .2s}
+.status.hide{opacity:0}.status.err{color:var(--warn);background:var(--warnbg)}
+model-viewer{display:block;width:100%;height:440px;background:radial-gradient(circle at 50% 40%,var(--card),var(--bg))}
 .side{padding:16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .side h3{margin:0 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 button.m{all:unset;cursor:pointer;padding:8px 12px;border-radius:9px;border:1px solid var(--line);font-size:.95rem}
@@ -47,7 +50,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(
 
   <div class="card">
     <div class="viewer">
-      <model-viewer id="mv" src="models/dog_jumps_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" camera-orbit="35deg 72deg auto" interaction-prompt="none" alt="Animated 3D dog"></model-viewer>
+      <div class="stage"><model-viewer id="mv" poster="gifs/dog_jumps_forward.gif" src="models/dog_jumps_forward.glb" camera-controls autoplay shadow-intensity="1" exposure="0.8" environment-image="neutral" camera-orbit="35deg 72deg auto" interaction-prompt="none" alt="Animated 3D dog"></model-viewer><div class="status" id="st" role="status">Loading 3D viewer&hellip;</div></div>
       <div class="side" id="side">
         <h3>My dog</h3>
         <button class="m" data-src="models/dog_jumps_forward.glb" data-p="an object jumps forward" aria-pressed="true">Jump forward</button>
@@ -96,9 +99,14 @@ const mv=document.getElementById('mv'),pt=document.getElementById('pt');
 document.getElementById('side').addEventListener('click',e=>{
   const b=e.target.closest('button.m');if(!b)return;
   document.querySelectorAll('button.m').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  mv.cameraOrbit=b.dataset.orbit||"35deg 72deg auto";mv.src=b.dataset.src;pt.textContent=b.dataset.p;
+  say('Loading 3D model…');mv.cameraOrbit=b.dataset.orbit||"35deg 72deg auto";mv.src=b.dataset.src;pt.textContent=b.dataset.p;
 });
-mv.addEventListener('load',()=>{try{mv.play()}catch(e){}});
+const st=document.getElementById('st');
+const say=(t,cls)=>{st.textContent=t;st.className='status'+(cls?' '+cls:'')};
+mv.addEventListener('progress',e=>{const p=e.detail.totalProgress;if(p<1)say('Loading 3D model… '+Math.round(p*100)+'%')});
+mv.addEventListener('load',()=>{say('','hide');try{mv.play()}catch(e){}});
+mv.addEventListener('error',()=>say('Could not load this model. Try reloading the page.','err'));
+setTimeout(()=>{if(!customElements.get('model-viewer'))say('The 3D viewer did not start. Your browser may block WebGL or modules.','err')},15000);
 </script>
 </body>
 </html>
